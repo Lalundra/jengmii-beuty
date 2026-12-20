@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>jengmii_beuty — Sistem Penjualan</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -112,7 +113,7 @@
                   id="login-email"
                   type="email"
                   required
-                  placeholder="admin@jengmiibeauty.com"
+                  placeholder="Masukkan email"
                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-blush-200/90 bg-blush-50/40 text-sm text-ink placeholder:text-ink/35 focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500 transition"
                 />
               </div>
@@ -151,14 +152,6 @@
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           </form>
-
-          <div class="mt-6 p-3.5 rounded-2xl bg-blush-50 border border-blush-200/70 text-[12px] text-ink/65">
-            <p class="font-semibold text-ink/80 mb-1 flex items-center gap-1.5">
-              <i data-lucide="info" class="w-3.5 h-3.5 text-blush-500"></i> Akses Default Awal
-            </p>
-            <p>Email: <code class="font-mono text-blush-600 font-semibold">admin@jengmiibeauty.com</code></p>
-            <p>Password: <code class="font-mono text-blush-600 font-semibold">jengmi123#</code></p>
-          </div>
         </div>
       </div>
     </div>
@@ -1080,11 +1073,11 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
     }
 
     // Boot
