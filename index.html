@@ -270,7 +270,7 @@
                 </div>
               </div>
               <p id="kpi-orders" class="text-lg md:text-2xl font-bold text-ink tracking-tight">0</p>
-              <p class="text-[11px] text-ink/45 mt-1">Pesanan tercatat</p>
+              <p class="text-[11px] text-ink/45 mt-1">Item barang tercatat</p>
             </div>
 
             <div class="bg-white rounded-2xl p-4 md:p-5 border border-blush-200/70 shadow-card">
@@ -286,13 +286,13 @@
 
             <div class="bg-white rounded-2xl p-4 md:p-5 border border-blush-200/70 shadow-card">
               <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold text-ink/55">Rata-rata Order</span>
+                <span class="text-xs font-semibold text-ink/55">Rata-rata Item</span>
                 <div class="w-8 h-8 rounded-xl bg-blush-100 text-blush-500 flex items-center justify-center">
                   <i data-lucide="trending-up" class="w-4 h-4"></i>
                 </div>
               </div>
               <p id="kpi-avg" class="text-lg md:text-2xl font-bold text-ink tracking-tight">Rp 0</p>
-              <p class="text-[11px] text-ink/45 mt-1">Nilai per transaksi</p>
+              <p class="text-[11px] text-ink/45 mt-1">Nilai per baris transaksi</p>
             </div>
           </div>
 
@@ -491,44 +491,58 @@
     </nav>
   </div>
 
-  <!-- ADD / EDIT SALE MODAL -->
+  <!-- ADD / EDIT SALE MODAL (SUPPORT MULTI-BARANG) -->
   <div id="sale-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-soft border border-blush-200/80 overflow-hidden modal-pop">
-      <div class="px-6 py-4 border-b border-blush-100 flex items-center justify-between bg-blush-50/50">
-        <h3 id="modal-title" class="text-base font-bold text-ink">Tambah Penjualan</h3>
+    <div class="w-full max-w-lg max-h-[92vh] flex flex-col bg-white rounded-3xl shadow-soft border border-blush-200/80 overflow-hidden modal-pop">
+      <div class="px-6 py-4 border-b border-blush-100 flex items-center justify-between bg-blush-50/50 shrink-0">
+        <div>
+          <h3 id="modal-title" class="text-base font-bold text-ink">Tambah Penjualan</h3>
+          <p id="modal-subtitle" class="text-[11px] text-ink/50">Bisa menambahkan 1 atau lebih barang sekaligus.</p>
+        </div>
         <button onclick="closeSaleModal()" class="p-1.5 rounded-xl text-ink/50 hover:text-ink hover:bg-white transition cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form id="sale-form" class="p-6 space-y-4">
+
+      <form id="sale-form" class="p-6 space-y-4 overflow-y-auto flex-1">
         <input type="hidden" id="sale-id" />
-        <div>
-          <label class="block text-xs font-semibold text-ink/70 mb-1.5">Nama Pembeli</label>
-          <input id="sale-buyer" type="text" required placeholder="Contoh: Nabila Putri" class="w-full px-3.5 py-2.5 rounded-xl border border-blush-200 bg-blush-50/30 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-ink/70 mb-1.5">Nama Barang / Produk</label>
-          <input id="sale-item" type="text" required placeholder="Contoh: Velvet Lip Tint - Rose" class="w-full px-3.5 py-2.5 rounded-xl border border-blush-200 bg-blush-50/30 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-ink/70 mb-1.5">Harga Satuan (Rp)</label>
-            <input id="sale-price" type="number" min="0" required oninput="updateLiveTotal()" placeholder="85000" class="w-full px-3.5 py-2.5 rounded-xl border border-blush-200 bg-blush-50/30 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500" />
+            <label class="block text-xs font-semibold text-ink/70 mb-1.5">Nama Pembeli</label>
+            <input id="sale-buyer" type="text" required placeholder="Contoh: Nabila Putri" class="w-full px-3.5 py-2.5 rounded-xl border border-blush-200 bg-blush-50/30 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-ink/70 mb-1.5">Jumlah (Qty)</label>
-            <input id="sale-qty" type="number" min="1" value="1" required oninput="updateLiveTotal()" class="w-full px-3.5 py-2.5 rounded-xl border border-blush-200 bg-blush-50/30 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500" />
+            <label class="block text-xs font-semibold text-ink/70 mb-1.5">Tanggal Pembelian</label>
+            <input id="sale-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-blush-200 bg-blush-50/30 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-ink/70 mb-1.5">Tanggal Pembelian</label>
-          <input id="sale-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-blush-200 bg-blush-50/30 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500" />
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-ink/70">Daftar Barang yang Dibeli</label>
+            <button
+              type="button"
+              id="add-item-row-btn"
+              onclick="addItemRow()"
+              class="inline-flex items-center gap-1 text-xs font-semibold text-blush-600 hover:text-blush-500 bg-blush-50 hover:bg-blush-100 px-2.5 py-1 rounded-lg transition cursor-pointer"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Barang
+            </button>
+          </div>
+
+          <div id="items-container" class="space-y-2.5"></div>
         </div>
+
         <div class="p-3.5 rounded-2xl bg-blush-50 border border-blush-200/70 flex items-center justify-between">
-          <span class="text-xs font-semibold text-ink/65">Estimasi Total</span>
-          <span id="live-total" class="text-base font-bold text-blush-600">Rp 0</span>
+          <div>
+            <span class="text-xs font-semibold text-ink/65 block">Total Keseluruhan</span>
+            <span id="live-item-count" class="text-[10px] text-ink/45">1 jenis barang</span>
+          </div>
+          <span id="live-total" class="text-lg font-bold text-blush-600">Rp 0</span>
         </div>
-        <div class="flex items-center justify-end gap-2.5 pt-2">
+
+        <div class="flex items-center justify-end gap-2.5 pt-1">
           <button type="button" onclick="closeSaleModal()" class="px-4 py-2.5 rounded-xl border border-blush-200 text-xs font-semibold text-ink/70 hover:bg-blush-50 cursor-pointer">Batal</button>
           <button type="submit" id="save-sale-btn" class="px-5 py-2.5 rounded-xl bg-blush-500 hover:bg-blush-600 text-white text-xs font-semibold shadow-soft cursor-pointer">Simpan Transaksi</button>
         </div>
@@ -816,7 +830,6 @@
       document.getElementById('kpi-qty').textContent = `${qty} pcs`;
       document.getElementById('kpi-avg').textContent = formatRupiah(avg);
 
-      // Mini bar chart (group by sale_date, last 7 dates)
       const grouped = {};
       sales.forEach((s) => {
         grouped[s.sale_date] = (grouped[s.sale_date] || 0) + Number(s.price) * Number(s.quantity);
@@ -843,7 +856,6 @@
         }).join('');
       }
 
-      // Recent list
       const recentEl = document.getElementById('recent-list');
       const recent = [...sales].slice(0, 5);
       if (!recent.length) {
@@ -952,27 +964,104 @@
     }
 
     // =========================================================================
-    // CRUD MODAL
+    // MULTI-ITEM CRUD MODAL
     // =========================================================================
+    function addItemRow(data = { item_name: '', price: '', quantity: 1 }) {
+      const container = document.getElementById('items-container');
+      const row = document.createElement('div');
+      row.className = 'item-row p-3.5 rounded-2xl bg-blush-50/40 border border-blush-200/80 space-y-2.5 fade-in';
+      row.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="row-label text-[11px] font-bold text-blush-600">Barang #1</span>
+          <button type="button" onclick="removeItemRow(this)" class="remove-row-btn p-1 rounded-lg text-ink/40 hover:text-rose-500 hover:bg-rose-50 transition cursor-pointer" title="Hapus baris barang">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <input
+          type="text"
+          required
+          value="${escapeAttr(data.item_name)}"
+          placeholder="Nama barang (Contoh: Velvet Lip Tint)"
+          class="row-item w-full px-3 py-2 rounded-xl border border-blush-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500"
+        />
+        <div class="grid grid-cols-12 gap-2">
+          <div class="col-span-7">
+            <input
+              type="number"
+              min="0"
+              required
+              value="${data.price}"
+              oninput="updateLiveTotal()"
+              placeholder="Harga satuan (Rp)"
+              class="row-price w-full px-3 py-2 rounded-xl border border-blush-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500"
+            />
+          </div>
+          <div class="col-span-5">
+            <input
+              type="number"
+              min="1"
+              required
+              value="${data.quantity || 1}"
+              oninput="updateLiveTotal()"
+              placeholder="Qty"
+              class="row-qty w-full px-3 py-2 rounded-xl border border-blush-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500"
+            />
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+      refreshRowLabels();
+      updateLiveTotal();
+      lucide.createIcons();
+    }
+
+    function removeItemRow(btn) {
+      const container = document.getElementById('items-container');
+      if (container.querySelectorAll('.item-row').length <= 1) return;
+      btn.closest('.item-row').remove();
+      refreshRowLabels();
+      updateLiveTotal();
+    }
+
+    function refreshRowLabels() {
+      const rows = document.querySelectorAll('#items-container .item-row');
+      rows.forEach((row, idx) => {
+        row.querySelector('.row-label').textContent = `Barang #${idx + 1}`;
+        const removeBtn = row.querySelector('.remove-row-btn');
+        if (rows.length === 1) {
+          removeBtn.classList.add('invisible');
+        } else {
+          removeBtn.classList.remove('invisible');
+        }
+      });
+    }
+
     function openSaleModal(id = null) {
       const form = document.getElementById('sale-form');
       form.reset();
       document.getElementById('sale-id').value = id || '';
+      const container = document.getElementById('items-container');
+      container.innerHTML = '';
+
+      const addBtn = document.getElementById('add-item-row-btn');
+      const subtitle = document.getElementById('modal-subtitle');
+
       if (id) {
         const item = sales.find((s) => s.id === id);
         if (!item) return;
         document.getElementById('modal-title').textContent = 'Edit Penjualan';
+        subtitle.textContent = 'Perbarui detail transaksi ini.';
+        addBtn.classList.add('hidden');
         document.getElementById('sale-buyer').value = item.buyer_name;
-        document.getElementById('sale-item').value = item.item_name;
-        document.getElementById('sale-price').value = item.price;
-        document.getElementById('sale-qty').value = item.quantity;
         document.getElementById('sale-date').value = item.sale_date;
+        addItemRow({ item_name: item.item_name, price: item.price, quantity: item.quantity });
       } else {
         document.getElementById('modal-title').textContent = 'Tambah Penjualan';
-        document.getElementById('sale-qty').value = 1;
+        subtitle.textContent = 'Bisa menambahkan 1 atau lebih barang sekaligus.';
+        addBtn.classList.remove('hidden');
         document.getElementById('sale-date').value = getOffsetDate(0);
+        addItemRow();
       }
-      updateLiveTotal();
       document.getElementById('sale-modal').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -982,42 +1071,55 @@
     }
 
     function updateLiveTotal() {
-      const price = Number(document.getElementById('sale-price').value || 0);
-      const qty = Number(document.getElementById('sale-qty').value || 0);
-      document.getElementById('live-total').textContent = formatRupiah(price * qty);
+      const rows = document.querySelectorAll('#items-container .item-row');
+      let total = 0;
+      let totalQty = 0;
+      rows.forEach((row) => {
+        const price = Number(row.querySelector('.row-price').value || 0);
+        const qty = Number(row.querySelector('.row-qty').value || 0);
+        total += price * qty;
+        totalQty += qty;
+      });
+      document.getElementById('live-total').textContent = formatRupiah(total);
+      document.getElementById('live-item-count').textContent = `${rows.length} jenis barang (${totalQty} pcs)`;
     }
 
     document.getElementById('sale-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('sale-id').value;
-      const payload = {
-        buyer_name: document.getElementById('sale-buyer').value.trim(),
-        item_name: document.getElementById('sale-item').value.trim(),
-        price: Number(document.getElementById('sale-price').value),
-        quantity: Number(document.getElementById('sale-qty').value),
-        sale_date: document.getElementById('sale-date').value,
-      };
+      const buyer_name = document.getElementById('sale-buyer').value.trim();
+      const sale_date = document.getElementById('sale-date').value;
+      const rows = document.querySelectorAll('#items-container .item-row');
+
+      const payloads = Array.from(rows).map((row) => ({
+        buyer_name,
+        item_name: row.querySelector('.row-item').value.trim(),
+        price: Number(row.querySelector('.row-price').value),
+        quantity: Number(row.querySelector('.row-qty').value),
+        sale_date,
+      }));
 
       if (sb) {
         if (id) {
-          const { error } = await sb.from('sales').update(payload).eq('id', id);
+          const { error } = await sb.from('sales').update(payloads[0]).eq('id', id);
           if (error) return showToast('Gagal update: ' + error.message, 'error');
         } else {
-          const { error } = await sb.from('sales').insert([payload]);
+          const { error } = await sb.from('sales').insert(payloads);
           if (error) return showToast('Gagal menyimpan: ' + error.message, 'error');
         }
         await loadSales();
       } else {
         if (id) {
-          sales = sales.map((s) => (s.id === id ? { ...s, ...payload } : s));
+          sales = sales.map((s) => (s.id === id ? { ...s, ...payloads[0] } : s));
         } else {
-          sales.unshift({ id: 's_' + Date.now(), ...payload });
+          const newItems = payloads.map((p, i) => ({ id: 's_' + Date.now() + '_' + i, ...p }));
+          sales = [...newItems, ...sales];
         }
         localStorage.setItem(LS_SALES_KEY, JSON.stringify(sales));
         renderAll();
       }
       closeSaleModal();
-      showToast(id ? 'Transaksi diperbarui!' : 'Transaksi berhasil ditambahkan!');
+      showToast(id ? 'Transaksi diperbarui!' : `${payloads.length} barang berhasil disimpan!`);
     });
 
     function openDeleteModal(id) {
@@ -1047,7 +1149,7 @@
     }
 
     // =========================================================================
-    // EXPORT CSV & HELPERS
+    // EXPORT CSV & HELPERS (ANTI-ERROR COPY-PASTE)
     // =========================================================================
     function exportCSV() {
       if (!sales.length) return showToast('Tidak ada data untuk di-export.', 'error');
@@ -1071,7 +1173,7 @@
       showToast('Laporan CSV berhasil diunduh!');
     }
 
-  function escapeHtml(str) {
+    function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => {
         const map = {
           '&': '\x26amp;',
@@ -1082,6 +1184,10 @@
         };
         return map[m] || m;
       });
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/"/g, '\x26quot;');
     }
 
     // Boot
