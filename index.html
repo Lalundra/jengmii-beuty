@@ -560,7 +560,7 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI SUPABASE (SUDAH TERHUBUNG)
+    // KONFIGURASI SUPABASE (SUDAH TERHUBUNG DENGAN LEGACY ANON JWT KEY)
     // =========================================================================
     const SUPABASE_URL = 'https://vdxersewaiascxpcfzvk.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkeGVyc2V3YWlhc2N4cGNmenZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MzUzNzksImV4cCI6MjExMzMxMTM3OX0.y2t2-_cgb7yeZfOc3N9pqkSfgkwyS59UNrgNLWwzKdc';
@@ -568,7 +568,7 @@
     const isSupabaseConfigured =
       SUPABASE_URL.startsWith('https://') &&
       SUPABASE_ANON_KEY &&
-      !SUPABASE_ANON_KEY.includes('ISI_SUPABASE');
+      SUPABASE_ANON_KEY.startsWith('eyJ');
 
     const sb = isSupabaseConfigured
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -648,10 +648,15 @@
 
     async function loadAuth() {
       if (sb) {
-        const { data, error } = await sb.from('app_auth').select('*').eq('id', 1).single();
-        if (!error && data) {
-          currentAuth = { email: data.email, password: data.password };
-          return;
+        try {
+          const { data, error } = await sb.from('app_auth').select('*').eq('id', 1).single();
+          if (!error && data) {
+            currentAuth = { email: data.email, password: data.password };
+            localStorage.setItem(LS_AUTH_KEY, JSON.stringify(currentAuth));
+            return;
+          }
+        } catch (err) {
+          console.warn('Gagal mengambil auth dari Supabase, pakai lokal:', err);
         }
       }
       const saved = localStorage.getItem(LS_AUTH_KEY);
@@ -660,11 +665,15 @@
 
     async function loadSales() {
       if (sb) {
-        const { data, error } = await sb.from('sales').select('*').order('sale_date', { ascending: false }).order('created_at', { ascending: false });
-        if (!error && data) {
-          sales = data;
-          renderAll();
-          return;
+        try {
+          const { data, error } = await sb.from('sales').select('*').order('sale_date', { ascending: false }).order('created_at', { ascending: false });
+          if (!error && data) {
+            sales = data;
+            renderAll();
+            return;
+          }
+        } catch (err) {
+          console.warn('Gagal mengambil data sales dari Supabase:', err);
         }
       }
       const saved = localStorage.getItem(LS_SALES_KEY);
@@ -694,15 +703,27 @@
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
       const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
 
-      await loadAuth();
-      if (email.toLowerCase() === currentAuth.email.toLowerCase() && password === currentAuth.password) {
-        errEl.classList.add('hidden');
-        localStorage.setItem(LS_SESSION_KEY, JSON.stringify({ email: currentAuth.email, loggedIn: true }));
-        enterApp();
-      } else {
-        errEl.textContent = 'Email atau password salah. Silakan coba lagi.';
+      btn.disabled = true;
+      btn.querySelector('span').textContent = 'Memeriksa...';
+
+      try {
+        await loadAuth();
+        if (email.toLowerCase() === currentAuth.email.toLowerCase() && password === currentAuth.password) {
+          errEl.classList.add('hidden');
+          localStorage.setItem(LS_SESSION_KEY, JSON.stringify({ email: currentAuth.email, loggedIn: true }));
+          await enterApp();
+        } else {
+          errEl.textContent = 'Email atau password salah. Silakan coba lagi.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errEl.textContent = 'Terjadi kendala koneksi: ' + (err.message || err);
         errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.querySelector('span').textContent = 'Masuk ke Dashboard';
       }
     });
 
