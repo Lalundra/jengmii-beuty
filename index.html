@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>jengmii_beuty — Sistem Penjualan</title>
+  <title>jengmii_beuty — Sistem Penjualan & Modal</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -88,7 +88,7 @@
             Kelola penjualan dengan anggun & rapi.
           </h1>
           <p class="text-sm md:text-base text-ink/70 mt-4 leading-relaxed max-w-md">
-            Catat setiap pesanan pelanggan, pantau omzet harian secara real-time, dan simpan laporan kecantikanmu dalam satu ruang kerja modern.
+            Catat setiap pesanan pelanggan, hitung modal & keuntungan bersih secara otomatis, dan pantau bisnis kecantikanmu dalam satu ruang kerja modern.
           </p>
         </div>
 
@@ -179,6 +179,10 @@
         <button onclick="switchTab('sales')" data-nav="sales" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
           <i data-lucide="receipt" class="w-4 h-4"></i>
           <span>Riwayat Penjualan</span>
+        </button>
+        <button onclick="switchTab('capital')" data-nav="capital" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <span>Modal & HPP</span>
         </button>
         <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
           <i data-lucide="settings" class="w-4 h-4"></i>
@@ -410,6 +414,117 @@
           <div id="sales-cards-mobile" class="md:hidden space-y-3"></div>
         </section>
 
+        <!-- CAPITAL / MODAL & HPP TAB -->
+        <section id="tab-capital" class="tab-panel hidden space-y-5 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl md:text-3xl font-bold text-ink tracking-tight">Modal & HPP Produk</h1>
+              <p class="text-sm text-ink/55 mt-1">Hitung harga modal, harga jual, margin persen, dan estimasi keuntungan bersih.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="exportCapitalCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-blush-200 text-xs font-semibold text-ink/80 hover:border-blush-400 hover:text-blush-600 transition cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+              </button>
+              <button onclick="openCapitalModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blush-500 hover:bg-blush-600 text-white text-xs font-semibold shadow-soft transition cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Barang
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Modal Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            <div class="bg-white rounded-2xl p-4 md:p-5 border border-blush-200/70 shadow-card">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-ink/55">Total Modal</span>
+                <div class="w-8 h-8 rounded-xl bg-blush-100 text-blush-500 flex items-center justify-center">
+                  <i data-lucide="coins" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="cap-total-cost" class="text-lg md:text-2xl font-bold text-ink tracking-tight">Rp 0</p>
+              <p class="text-[11px] text-ink/45 mt-1">Modal barang × stok</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 md:p-5 border border-blush-200/70 shadow-card">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-ink/55">Potensi Omzet</span>
+                <div class="w-8 h-8 rounded-xl bg-blush-100 text-blush-500 flex items-center justify-center">
+                  <i data-lucide="banknote" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="cap-total-rev" class="text-lg md:text-2xl font-bold text-ink tracking-tight">Rp 0</p>
+              <p class="text-[11px] text-ink/45 mt-1">Harga jual × stok</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 md:p-5 border border-blush-200/70 shadow-card">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-ink/55">Estimasi Profit</span>
+                <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="trending-up" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="cap-total-profit" class="text-lg md:text-2xl font-bold text-emerald-600 tracking-tight">Rp 0</p>
+              <p class="text-[11px] text-ink/45 mt-1">Potensi untung bersih</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 md:p-5 border border-blush-200/70 shadow-card">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-ink/55">Rata-rata Margin</span>
+                <div class="w-8 h-8 rounded-xl bg-blush-100 text-blush-500 flex items-center justify-center">
+                  <i data-lucide="percent" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="cap-avg-margin" class="text-lg md:text-2xl font-bold text-blush-600 tracking-tight">0%</p>
+              <p class="text-[11px] text-ink/45 mt-1">Persentase keuntungan</p>
+            </div>
+          </div>
+
+          <!-- Search Bar Modal -->
+          <div class="bg-white rounded-2xl p-4 border border-blush-200/70 shadow-card flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-ink/40 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="cap-search-input"
+                type="text"
+                oninput="renderCapital()"
+                placeholder="Cari nama barang modal..."
+                class="w-full pl-10 pr-4 py-2 rounded-xl border border-blush-200/80 bg-blush-50/40 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500"
+              />
+            </div>
+            <p id="cap-count-label" class="self-center text-xs font-semibold text-ink/50 px-2 whitespace-nowrap">0 produk terdaftar</p>
+          </div>
+
+          <!-- Desktop Table Modal -->
+          <div class="hidden md:block bg-white rounded-2xl border border-blush-200/70 shadow-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-blush-50/80 border-b border-blush-200/70 text-[11px] uppercase tracking-wider text-ink/55 font-bold">
+                    <th class="py-3.5 px-5">Nama Barang</th>
+                    <th class="py-3.5 px-5 text-center">Stok</th>
+                    <th class="py-3.5 px-5 text-right">Harga Modal</th>
+                    <th class="py-3.5 px-5 text-right">Harga Jual</th>
+                    <th class="py-3.5 px-5 text-right">Untung / pcs</th>
+                    <th class="py-3.5 px-5 text-center">Margin</th>
+                    <th class="py-3.5 px-5 text-right">Total Profit</th>
+                    <th class="py-3.5 px-5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="capital-table-body" class="divide-y divide-blush-100 text-sm"></tbody>
+              </table>
+            </div>
+            <div id="capital-empty-desktop" class="hidden py-14 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-blush-50 text-blush-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="calculator" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-semibold text-ink/70">Belum ada data modal barang</p>
+              <p class="text-xs text-ink/45 mt-1">Klik tombol Tambah Barang untuk mulai menghitung keuntungan.</p>
+            </div>
+          </div>
+
+          <!-- Mobile Cards Modal -->
+          <div id="capital-cards-mobile" class="md:hidden space-y-3"></div>
+        </section>
+
         <!-- SETTINGS TAB -->
         <section id="tab-settings" class="tab-panel hidden space-y-6 fade-in">
           <div>
@@ -475,16 +590,20 @@
     </main>
 
     <!-- Mobile Bottom Navigation -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-blush-200/80 z-30 px-2 py-1.5 flex justify-around">
-      <button onclick="switchTab('dashboard')" data-nav-mobile="dashboard" class="nav-mobile-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-[10px] font-semibold">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-blush-200/80 z-30 px-1 py-1.5 flex justify-around">
+      <button onclick="switchTab('dashboard')" data-nav-mobile="dashboard" class="nav-mobile-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold">
         <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
         <span>Dashboard</span>
       </button>
-      <button onclick="switchTab('sales')" data-nav-mobile="sales" class="nav-mobile-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-[10px] font-semibold">
+      <button onclick="switchTab('sales')" data-nav-mobile="sales" class="nav-mobile-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold">
         <i data-lucide="receipt" class="w-5 h-5"></i>
         <span>Penjualan</span>
       </button>
-      <button onclick="switchTab('settings')" data-nav-mobile="settings" class="nav-mobile-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-[10px] font-semibold">
+      <button onclick="switchTab('capital')" data-nav-mobile="capital" class="nav-mobile-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold">
+        <i data-lucide="calculator" class="w-5 h-5"></i>
+        <span>Modal</span>
+      </button>
+      <button onclick="switchTab('settings')" data-nav-mobile="settings" class="nav-mobile-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold">
         <i data-lucide="settings" class="w-5 h-5"></i>
         <span>Akun</span>
       </button>
@@ -550,13 +669,69 @@
     </div>
   </div>
 
+  <!-- ADD / EDIT CAPITAL MODAL -->
+  <div id="capital-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-soft border border-blush-200/80 overflow-hidden modal-pop">
+      <div class="px-6 py-4 border-b border-blush-100 flex items-center justify-between bg-blush-50/50">
+        <div>
+          <h3 id="cap-modal-title" class="text-base font-bold text-ink">Tambah Barang Modal</h3>
+          <p class="text-[11px] text-ink/50">Hitung otomatis keuntungan & margin.</p>
+        </div>
+        <button onclick="closeCapitalModal()" class="p-1.5 rounded-xl text-ink/50 hover:text-ink hover:bg-white transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="capital-form" class="p-6 space-y-4">
+        <input type="hidden" id="cap-id" />
+        <div>
+          <label class="block text-xs font-semibold text-ink/70 mb-1.5">Nama Barang</label>
+          <input id="cap-name" type="text" required placeholder="Contoh: Velvet Lip Tint - Berry" class="w-full px-3.5 py-2.5 rounded-xl border border-blush-200 bg-blush-50/30 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-ink/70 mb-1.5">Harga Modal / Beli (Rp)</label>
+            <input id="cap-cost" type="number" min="0" required oninput="updateCapitalPreview()" placeholder="50000" class="w-full px-3.5 py-2.5 rounded-xl border border-blush-200 bg-blush-50/30 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink/70 mb-1.5">Harga Jual (Rp)</label>
+            <input id="cap-sell" type="number" min="0" required oninput="updateCapitalPreview()" placeholder="79000" class="w-full px-3.5 py-2.5 rounded-xl border border-blush-200 bg-blush-50/30 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-ink/70 mb-1.5">Stok Barang (pcs)</label>
+          <input id="cap-stock" type="number" min="0" value="1" required oninput="updateCapitalPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-blush-200 bg-blush-50/30 text-sm focus:outline-none focus:ring-2 focus:ring-blush-500/20 focus:border-blush-500" />
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-blush-50 border border-blush-200/70 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-ink/60">Keuntungan per pcs</span>
+            <span id="cap-prev-unit" class="font-bold text-emerald-600">Rp 0 (0%)</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-ink/60">Total Modal (× stok)</span>
+            <span id="cap-prev-cost" class="font-semibold text-ink">Rp 0</span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-blush-200/70">
+            <span class="font-semibold text-ink/75">Estimasi Total Profit</span>
+            <span id="cap-prev-total" class="text-sm font-bold text-emerald-600">Rp 0</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button type="button" onclick="closeCapitalModal()" class="px-4 py-2.5 rounded-xl border border-blush-200 text-xs font-semibold text-ink/70 hover:bg-blush-50 cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blush-500 hover:bg-blush-600 text-white text-xs font-semibold shadow-soft cursor-pointer">Simpan Barang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- DELETE CONFIRMATION MODAL -->
   <div id="delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs">
     <div class="w-full max-w-sm bg-white rounded-3xl shadow-soft border border-blush-200 p-6 text-center modal-pop">
       <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3">
         <i data-lucide="trash-2" class="w-6 h-6"></i>
       </div>
-      <h3 class="text-base font-bold text-ink">Hapus Transaksi?</h3>
+      <h3 id="delete-modal-title" class="text-base font-bold text-ink">Hapus Data?</h3>
       <p class="text-xs text-ink/55 mt-1.5">Data yang sudah dihapus tidak dapat dikembalikan.</p>
       <div class="flex items-center justify-center gap-2.5 mt-5">
         <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-blush-200 text-xs font-semibold text-ink/70 hover:bg-blush-50 cursor-pointer">Batal</button>
@@ -583,19 +758,25 @@
 
     // Storage Keys (fallback lokal)
     const LS_SALES_KEY = 'jengmii_beuty_sales_v1';
+    const LS_PRODUCTS_KEY = 'jengmii_beuty_products_v1';
     const LS_AUTH_KEY = 'jengmii_beuty_auth_v1';
     const LS_SESSION_KEY = 'jengmii_beuty_session_v1';
 
     let sales = [];
+    let products = [];
     let deleteTargetId = null;
+    let deleteTargetType = 'sale';
     let currentAuth = { email: 'admin@jengmiibeauty.com', password: 'jengmi123#' };
 
     const defaultSampleSales = [
       { id: 's1', buyer_name: 'Alya Rahma', item_name: 'Velvet Lip Tint - Berry Blush', price: 79000, quantity: 2, sale_date: getOffsetDate(0) },
       { id: 's2', buyer_name: 'Siti Nabila', item_name: 'Glow Serum Niacinamide 30ml', price: 125000, quantity: 1, sale_date: getOffsetDate(-1) },
-      { id: 's3', buyer_name: 'Dewi Lestari', item_name: 'Silk Cushion Ivory', price: 165000, quantity: 1, sale_date: getOffsetDate(-2) },
-      { id: 's4', buyer_name: 'Putri Ayu', item_name: 'Rose Micellar Water', price: 58000, quantity: 3, sale_date: getOffsetDate(-3) },
-      { id: 's5', buyer_name: 'Rina Marlina', item_name: 'Soft Pink Blush On', price: 92000, quantity: 2, sale_date: getOffsetDate(-4) },
+    ];
+
+    const defaultSampleProducts = [
+      { id: 'p1', name: 'Velvet Lip Tint - Berry Blush', cost_price: 48000, sell_price: 79000, stock: 15 },
+      { id: 'p2', name: 'Glow Serum Niacinamide 30ml', cost_price: 78000, sell_price: 125000, stock: 10 },
+      { id: 'p3', name: 'Silk Cushion Ivory', cost_price: 112000, sell_price: 165000, stock: 8 },
     ];
 
     function getOffsetDate(days) {
@@ -605,7 +786,9 @@
     }
 
     function formatRupiah(num) {
-      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+      const n = Number(num || 0);
+      const prefix = n < 0 ? '-Rp ' : 'Rp ';
+      return prefix + Math.abs(n).toLocaleString('id-ID');
     }
 
     function formatDateID(iso) {
@@ -645,11 +828,11 @@
       if (isSupabaseConfigured) {
         desk.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span class="text-emerald-700">Supabase Real-time</span>`;
         mob.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Real-time Online`;
-        text.innerHTML = `Terhubung ke <b>Supabase Cloud</b>. Setiap transaksi yang kamu tambah, edit, atau hapus akan otomatis tersinkron secara real-time di semua HP dan laptop.`;
+        text.innerHTML = `Terhubung ke <b>Supabase Cloud</b>. Data penjualan dan modal produk akan otomatis tersinkron secara real-time di semua HP dan laptop.`;
       } else {
         desk.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Mode Lokal</span>`;
         mob.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Mode Lokal`;
-        text.innerHTML = `Saat ini berjalan di <b>Mode Lokal (localStorage)</b> karena URL & Key Supabase belum diisi di kode <code>index.html</code>.`;
+        text.innerHTML = `Saat ini berjalan di <b>Mode Lokal (localStorage)</b>.`;
       }
     }
 
@@ -693,11 +876,37 @@
       renderAll();
     }
 
+    async function loadProducts() {
+      if (sb) {
+        try {
+          const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
+          if (!error && data) {
+            products = data;
+            renderCapital();
+            return;
+          }
+        } catch (err) {
+          console.warn('Tabel products belum tersedia di Supabase, pakai lokal:', err);
+        }
+      }
+      const saved = localStorage.getItem(LS_PRODUCTS_KEY);
+      if (saved) {
+        products = JSON.parse(saved);
+      } else {
+        products = [...defaultSampleProducts];
+        localStorage.setItem(LS_PRODUCTS_KEY, JSON.stringify(products));
+      }
+      renderCapital();
+    }
+
     function subscribeRealtime() {
       if (!sb) return;
       sb.channel('sales-realtime')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'sales' }, () => {
           loadSales();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => {
+          loadProducts();
         })
         .subscribe();
     }
@@ -741,7 +950,7 @@
       document.getElementById('set-email').value = currentAuth.email;
       updateSyncUI();
       switchTab('dashboard');
-      await loadSales();
+      await Promise.all([loadSales(), loadProducts()]);
       subscribeRealtime();
       lucide.createIcons();
     }
@@ -803,7 +1012,7 @@
       });
       document.querySelectorAll('.nav-mobile-btn').forEach((btn) => {
         const active = btn.dataset.navMobile === tab;
-        btn.className = `nav-mobile-btn flex flex-col items-center gap-1 px-4 py-1.5 rounded-xl text-[10px] font-semibold ${
+        btn.className = `nav-mobile-btn flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold ${
           active ? 'text-blush-600 bg-blush-50' : 'text-ink/50'
         }`;
       });
@@ -811,11 +1020,12 @@
     }
 
     // =========================================================================
-    // RENDERING
+    // RENDERING SALES & DASHBOARD
     // =========================================================================
     function renderAll() {
       renderDashboard();
       renderSales();
+      renderCapital();
       lucide.createIcons();
     }
 
@@ -920,7 +1130,7 @@
               <button onclick="openSaleModal('${s.id}')" class="p-1.5 rounded-lg text-ink/50 hover:text-blush-600 hover:bg-blush-100 transition cursor-pointer" title="Edit">
                 <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
-              <button onclick="openDeleteModal('${s.id}')" class="p-1.5 rounded-lg text-ink/50 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus">
+              <button onclick="openDeleteModal('${s.id}', 'sale')" class="p-1.5 rounded-lg text-ink/50 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -946,7 +1156,7 @@
               <button onclick="openSaleModal('${s.id}')" class="p-2 rounded-xl bg-blush-50 text-blush-600">
                 <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
-              <button onclick="openDeleteModal('${s.id}')" class="p-2 rounded-xl bg-rose-50 text-rose-500">
+              <button onclick="openDeleteModal('${s.id}', 'sale')" class="p-2 rounded-xl bg-rose-50 text-rose-500">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -964,7 +1174,202 @@
     }
 
     // =========================================================================
-    // MULTI-ITEM CRUD MODAL
+    // RENDERING CAPITAL / MODAL & HPP
+    // =========================================================================
+    function renderCapital() {
+      const q = (document.getElementById('cap-search-input')?.value || '').trim().toLowerCase();
+      const filtered = products.filter((p) => !q || String(p.name).toLowerCase().includes(q));
+
+      const totalCost = products.reduce((sum, p) => sum + Number(p.cost_price) * Number(p.stock), 0);
+      const totalRev = products.reduce((sum, p) => sum + Number(p.sell_price) * Number(p.stock), 0);
+      const totalProfit = totalRev - totalCost;
+      const avgMargin = totalRev > 0 ? ((totalProfit / totalRev) * 100) : 0;
+
+      document.getElementById('cap-total-cost').textContent = formatRupiah(totalCost);
+      document.getElementById('cap-total-rev').textContent = formatRupiah(totalRev);
+      document.getElementById('cap-total-profit').textContent = formatRupiah(totalProfit);
+      document.getElementById('cap-avg-margin').textContent = `${avgMargin.toFixed(1)}%`;
+      document.getElementById('cap-count-label').textContent = `${filtered.length} produk terdaftar`;
+
+      const tbody = document.getElementById('capital-table-body');
+      const emptyDesk = document.getElementById('capital-empty-desktop');
+      const mobileEl = document.getElementById('capital-cards-mobile');
+
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        emptyDesk.classList.remove('hidden');
+        mobileEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-blush-200/70 text-xs text-ink/50">Belum ada data modal barang.</div>`;
+        return;
+      }
+
+      emptyDesk.classList.add('hidden');
+      tbody.innerHTML = filtered.map((p) => {
+        const profitUnit = Number(p.sell_price) - Number(p.cost_price);
+        const totalProfitItem = profitUnit * Number(p.stock);
+        const margin = Number(p.sell_price) > 0 ? (profitUnit / Number(p.sell_price)) * 100 : 0;
+        const badgeCls = margin >= 30
+          ? 'bg-emerald-50 text-emerald-700'
+          : margin >= 15
+            ? 'bg-amber-50 text-amber-700'
+            : 'bg-rose-50 text-rose-600';
+        const profitCls = profitUnit >= 0 ? 'text-emerald-600' : 'text-rose-600';
+
+        return `
+          <tr class="hover:bg-blush-50/40 transition">
+            <td class="py-3.5 px-5 font-semibold text-ink">${escapeHtml(p.name)}</td>
+            <td class="py-3.5 px-5 text-center">
+              <span class="px-2.5 py-0.5 rounded-full bg-blush-100 text-blush-600 text-xs font-bold">${p.stock}</span>
+            </td>
+            <td class="py-3.5 px-5 text-right text-ink/70 whitespace-nowrap">${formatRupiah(p.cost_price)}</td>
+            <td class="py-3.5 px-5 text-right font-semibold text-ink whitespace-nowrap">${formatRupiah(p.sell_price)}</td>
+            <td class="py-3.5 px-5 text-right font-semibold ${profitCls} whitespace-nowrap">${formatRupiah(profitUnit)}</td>
+            <td class="py-3.5 px-5 text-center">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeCls}">${margin.toFixed(1)}%</span>
+            </td>
+            <td class="py-3.5 px-5 text-right font-bold ${profitCls} whitespace-nowrap">${formatRupiah(totalProfitItem)}</td>
+            <td class="py-3.5 px-5 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openCapitalModal('${p.id}')" class="p-1.5 rounded-lg text-ink/50 hover:text-blush-600 hover:bg-blush-100 transition cursor-pointer" title="Edit">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="openDeleteModal('${p.id}', 'product')" class="p-1.5 rounded-lg text-ink/50 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileEl.innerHTML = filtered.map((p) => {
+        const profitUnit = Number(p.sell_price) - Number(p.cost_price);
+        const totalProfitItem = profitUnit * Number(p.stock);
+        const margin = Number(p.sell_price) > 0 ? (profitUnit / Number(p.sell_price)) * 100 : 0;
+        const badgeCls = margin >= 30
+          ? 'bg-emerald-50 text-emerald-700'
+          : margin >= 15
+            ? 'bg-amber-50 text-amber-700'
+            : 'bg-rose-50 text-rose-600';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-blush-200/70 shadow-card space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-sm font-bold text-ink">${escapeHtml(p.name)}</p>
+                <p class="text-[11px] text-ink/55 mt-0.5">Stok: <b>${p.stock} pcs</b></p>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-1 rounded-full ${badgeCls}">${margin.toFixed(1)}%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] bg-blush-50/60 p-2.5 rounded-xl">
+              <div>
+                <span class="text-ink/50 block">Modal / pcs</span>
+                <span class="font-semibold text-ink">${formatRupiah(p.cost_price)}</span>
+              </div>
+              <div>
+                <span class="text-ink/50 block">Jual / pcs</span>
+                <span class="font-semibold text-ink">${formatRupiah(p.sell_price)}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-blush-100">
+              <div>
+                <p class="text-[10px] text-ink/50">Untung ${formatRupiah(profitUnit)}/pcs</p>
+                <p class="text-sm font-bold text-emerald-600">Total Profit: ${formatRupiah(totalProfitItem)}</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openCapitalModal('${p.id}')" class="p-2 rounded-xl bg-blush-50 text-blush-600">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="openDeleteModal('${p.id}', 'product')" class="p-2 rounded-xl bg-rose-50 text-rose-500">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openCapitalModal(id = null) {
+      document.getElementById('capital-form').reset();
+      document.getElementById('cap-id').value = id || '';
+      if (id) {
+        const p = products.find((x) => x.id === id);
+        if (!p) return;
+        document.getElementById('cap-modal-title').textContent = 'Edit Barang Modal';
+        document.getElementById('cap-name').value = p.name;
+        document.getElementById('cap-cost').value = p.cost_price;
+        document.getElementById('cap-sell').value = p.sell_price;
+        document.getElementById('cap-stock').value = p.stock;
+      } else {
+        document.getElementById('cap-modal-title').textContent = 'Tambah Barang Modal';
+        document.getElementById('cap-stock').value = 1;
+      }
+      updateCapitalPreview();
+      document.getElementById('capital-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCapitalModal() {
+      document.getElementById('capital-modal').classList.add('hidden');
+    }
+
+    function updateCapitalPreview() {
+      const cost = Number(document.getElementById('cap-cost').value || 0);
+      const sell = Number(document.getElementById('cap-sell').value || 0);
+      const stock = Number(document.getElementById('cap-stock').value || 0);
+      const unitProfit = sell - cost;
+      const margin = sell > 0 ? ((unitProfit / sell) * 100) : 0;
+
+      const unitEl = document.getElementById('cap-prev-unit');
+      const totalEl = document.getElementById('cap-prev-total');
+      unitEl.textContent = `${formatRupiah(unitProfit)} (${margin.toFixed(1)}%)`;
+      unitEl.className = unitProfit >= 0 ? 'font-bold text-emerald-600' : 'font-bold text-rose-600';
+      document.getElementById('cap-prev-cost').textContent = formatRupiah(cost * stock);
+      totalEl.textContent = formatRupiah(unitProfit * stock);
+      totalEl.className = unitProfit >= 0 ? 'text-sm font-bold text-emerald-600' : 'text-sm font-bold text-rose-600';
+    }
+
+    document.getElementById('capital-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('cap-id').value;
+      const payload = {
+        name: document.getElementById('cap-name').value.trim(),
+        cost_price: Number(document.getElementById('cap-cost').value),
+        sell_price: Number(document.getElementById('cap-sell').value),
+        stock: Number(document.getElementById('cap-stock').value),
+      };
+
+      let savedRemote = false;
+      if (sb) {
+        try {
+          if (id) {
+            const { error } = await sb.from('products').update(payload).eq('id', id);
+            if (!error) savedRemote = true;
+          } else {
+            const { error } = await sb.from('products').insert([payload]);
+            if (!error) savedRemote = true;
+          }
+        } catch {}
+      }
+
+      if (savedRemote) {
+        await loadProducts();
+      } else {
+        if (id) {
+          products = products.map((p) => (p.id === id ? { ...p, ...payload } : p));
+        } else {
+          products.unshift({ id: 'p_' + Date.now(), ...payload });
+        }
+        localStorage.setItem(LS_PRODUCTS_KEY, JSON.stringify(products));
+        renderCapital();
+      }
+      closeCapitalModal();
+      showToast(id ? 'Data modal diperbarui!' : 'Barang modal berhasil ditambahkan!');
+    });
+
+    // =========================================================================
+    // MULTI-ITEM SALES CRUD MODAL
     // =========================================================================
     function addItemRow(data = { item_name: '', price: '', quantity: 1 }) {
       const container = document.getElementById('items-container');
@@ -1122,8 +1527,14 @@
       showToast(id ? 'Transaksi diperbarui!' : `${payloads.length} barang berhasil disimpan!`);
     });
 
-    function openDeleteModal(id) {
+    // =========================================================================
+    // DELETE MODAL (SALES & PRODUCTS)
+    // =========================================================================
+    function openDeleteModal(id, type = 'sale') {
       deleteTargetId = id;
+      deleteTargetType = type;
+      document.getElementById('delete-modal-title').textContent =
+        type === 'product' ? 'Hapus Barang Modal?' : 'Hapus Transaksi?';
       document.getElementById('delete-modal').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -1135,17 +1546,35 @@
 
     async function confirmDelete() {
       if (!deleteTargetId) return;
-      if (sb) {
-        const { error } = await sb.from('sales').delete().eq('id', deleteTargetId);
-        if (error) return showToast('Gagal menghapus: ' + error.message, 'error');
-        await loadSales();
+      if (deleteTargetType === 'product') {
+        let deletedRemote = false;
+        if (sb) {
+          try {
+            const { error } = await sb.from('products').delete().eq('id', deleteTargetId);
+            if (!error) deletedRemote = true;
+          } catch {}
+        }
+        if (deletedRemote) {
+          await loadProducts();
+        } else {
+          products = products.filter((p) => p.id !== deleteTargetId);
+          localStorage.setItem(LS_PRODUCTS_KEY, JSON.stringify(products));
+          renderCapital();
+        }
+        showToast('Barang modal dihapus.');
       } else {
-        sales = sales.filter((s) => s.id !== deleteTargetId);
-        localStorage.setItem(LS_SALES_KEY, JSON.stringify(sales));
-        renderAll();
+        if (sb) {
+          const { error } = await sb.from('sales').delete().eq('id', deleteTargetId);
+          if (error) return showToast('Gagal menghapus: ' + error.message, 'error');
+          await loadSales();
+        } else {
+          sales = sales.filter((s) => s.id !== deleteTargetId);
+          localStorage.setItem(LS_SALES_KEY, JSON.stringify(sales));
+          renderAll();
+        }
+        showToast('Transaksi dihapus.');
       }
       closeDeleteModal();
-      showToast('Transaksi dihapus.');
     }
 
     // =========================================================================
@@ -1170,7 +1599,35 @@
       a.download = `penjualan-jengmii_beuty-${getOffsetDate(0)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Laporan CSV berhasil diunduh!');
+      showToast('Laporan CSV penjualan diunduh!');
+    }
+
+    function exportCapitalCSV() {
+      if (!products.length) return showToast('Tidak ada data modal untuk di-export.', 'error');
+      const headers = ['Nama Barang', 'Stok', 'Harga Modal', 'Harga Jual', 'Untung per pcs', 'Margin (%)', 'Total Modal', 'Estimasi Total Profit'];
+      const rows = products.map((p) => {
+        const profit = Number(p.sell_price) - Number(p.cost_price);
+        const margin = Number(p.sell_price) > 0 ? ((profit / Number(p.sell_price)) * 100).toFixed(1) : '0.0';
+        return [
+          `"${String(p.name).replace(/"/g, '""')}"`,
+          p.stock,
+          p.cost_price,
+          p.sell_price,
+          profit,
+          margin,
+          Number(p.cost_price) * Number(p.stock),
+          profit * Number(p.stock),
+        ];
+      });
+      const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `modal-hpp-jengmii_beuty-${getOffsetDate(0)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Laporan CSV modal & HPP diunduh!');
     }
 
     function escapeHtml(str) {
